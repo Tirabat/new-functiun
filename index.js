@@ -22,6 +22,7 @@ filter.addEventListener('change', render)
 
 function render() {
     workshopList.textContent = ''
+    message.textContent = ''
 
     workshops.filter((workshop) => {
         return (!hasSeats.checked || workshop.places > 0)
@@ -36,8 +37,17 @@ function render() {
             status = 'Мест: ' + workshop.places
         }
 
-        item.textContent = workshop.title + ' (' + workshop.category + '). ' + status + '. ' + workshop.description
+        item.textContent = workshop.title + ' (' + workshop.category + '). ' + status + '.' 
         workshopList.append(item)
+
+        const button = document.createElement('button')
+        button.textContent = 'Подробнее'
+        button.addEventListener('click', () => {
+            const found = workshops.find((w) => w.id === workshop.id)
+            message.textContent = found.title + ': ' + found.description
+        })
+
+        item.append(button)
     })
 }
 
