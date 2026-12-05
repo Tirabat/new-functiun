@@ -10,25 +10,27 @@ const message = document.getElementById("message")
 const workshopList = document.getElementById("workshopList")
 const hasSeats = document.getElementById("hasSeats")
 const filter = document.getElementById("filter")
+const names = document.getElementById("name")      // чекбокс "Название"
+const titlesEl = document.getElementById("titles") // абзац под список названий
 
-hasSeats.addEventListener('change', () => {
-    const inStock = workshops.filter((product) => {
-        return product.places > 0
-    })
-    render()
-})
-
+hasSeats.addEventListener('change', render)
 filter.addEventListener('change', render)
+names.addEventListener('change', showWorkshopTitles)
+
+function getVisibleWorkshops() {
+    return workshops.filter((workshop) => {
+        return (!hasSeats.checked || workshop.places > 0)
+            && (filter.value === '' || workshop.category === filter.value)
+    })
+}
 
 function render() {
     workshopList.textContent = ''
     message.textContent = ''
 
-    workshops.filter((workshop) => {
-        return (!hasSeats.checked || workshop.places > 0)
-            && (filter.value === '' || workshop.category === filter.value)
-    }).forEach((workshop) => {
+    getVisibleWorkshops().forEach((workshop) => {
         const item = document.createElement('li')
+
         let status
         if (workshop.places <= 0) {
             status = 'Мест нет'
@@ -37,8 +39,7 @@ function render() {
             status = 'Мест: ' + workshop.places
         }
 
-        item.textContent = workshop.title + ' (' + workshop.category + '). ' + status + '.' 
-        workshopList.append(item)
+        item.textContent = workshop.title + ' (' + workshop.category + '). ' + status + '. '
 
         const button = document.createElement('button')
         button.textContent = 'Подробнее'
@@ -48,7 +49,28 @@ function render() {
         })
 
         item.append(button)
+        workshopList.append(item)
+
+        if (names.checked) {
+            showWorkshopTitles()
+        }
     })
+}
+
+function showWorkshopTitles() {
+    if (!names.checked) {
+        titlesEl.textContent = ''
+        return
+    }
+
+    const titlesArray = getVisibleWorkshops().map((workshop) => workshop.title)
+
+    if (titlesArray.length === 0) {
+        titlesEl.textContent = 'Мастер-классы не найдены'
+    }
+    else {
+        titlesEl.textContent = titlesArray.join(', ')
+    }
 }
 
 render()
